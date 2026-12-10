@@ -38,3 +38,10 @@ table {
   font-weight: bold;
   padding: 2px 6px;
 }
+
+/* Mobil: stránka zůstane zmenšená jako na počítači, jen telefon
+   nesmí sám zvětšovat vybrané bloky textu (seznam dlužníků) */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
