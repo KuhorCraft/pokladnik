@@ -1,0 +1,40 @@
+body {
+  background-color: #C0C0C0;
+  color: #000000;
+  font-family: "Times New Roman", Times, serif;
+  margin: 10px;
+}
+
+/* Oprava rozpadnutého rozvržení — vynutí zobrazení prvků pod sebou */
+center {
+  display: block;
+  width: 100%;
+  margin-bottom: 15px;
+}
+
+table {
+  margin: 0 auto;
+}
+
+.blinking {
+  animation: blinker 1s linear infinite;
+  color: #FF0000;
+  font-weight: bold;
+}
+/*nevyužité blikadlo, nechávám do budoucna*/
+/*
+@keyframes blinker {
+  50% { opacity: 0; }
+}
+*/
+
+.retro-btn {
+  background-color: #C0C0C0;
+  border-top: 2px solid #FFFFFF;
+  border-left: 2px solid #FFFFFF;
+  border-right: 2px solid #808080;
+  border-bottom: 2px solid #808080;
+  font-family: "Times New Roman", Times, serif;
+  font-weight: bold;
+  padding: 2px 6px;
+}
