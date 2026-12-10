@@ -303,7 +303,7 @@ function zobrazPlatbu(i, j) {
     vs: vs
   });
 
-  window.open('digitalni-platba/platba.html?' + parametry.toString(), '_blank');
+  window.open('digitalni-platba/overeni.html?' + parametry.toString(), '_blank');
 }
 
 document.addEventListener('DOMContentLoaded', () => {

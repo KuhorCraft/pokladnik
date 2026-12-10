@@ -44,6 +44,20 @@
     // Dokud žák nevybere volbu, stránku nelze opustit (u neplatné adresy ne)
     let volbaOdeslana = !platnaData;
 
+    // Bez projitého ověření (overeni.html) se QR kód nezobrazí
+    let overeno = !platnaData;
+    if (platnaData) {
+      try {
+        overeno = sessionStorage.getItem('overeno-' + vs) === '1';
+      } catch (err) {
+        overeno = false;
+      }
+    }
+    if (!overeno) {
+      volbaOdeslana = true; // aby se při přesměrování neukázal dotaz „Opustit stránku?“
+      location.replace('overeni.html' + window.location.search);
+    }
+
     function vytvorZpravu(text) {
       // SPD nepřijme diakritiku ani hvězdičku (je to oddělovač), max. 60 znaků
       return text
@@ -53,7 +67,7 @@
         .slice(0, 60);
     }
 
-    if (platnaData) {
+    if (platnaData && overeno) {
       const castkaText = castka.toFixed(2);
       const zprava = vytvorZpravu(`${jmeno} - ${akce}`);
       const spd = `SPD*1.0*ACC:${IBAN}*AM:${castkaText}*CC:CZK*X-VS:${vs}*MSG:${zprava}`;
@@ -72,7 +86,7 @@
       } else {
         qrCil.textContent = 'QR kód nelze vygenerovat, knihovna se nenačetla.';
       }
-    } else {
+    } else if (!platnaData) {
       document.getElementById('nazev-akce').textContent = 'Chybí údaje k platbě';
       document.getElementById('qr-container').textContent = 'Vraťte se na přehled a zvolte platbu znovu.';
       document.getElementById('volba-blok').style.display = 'none';
@@ -113,6 +127,9 @@
         blok.style.display = 'none';
         document.getElementById('zpet').style.display = 'block';
 
+        // Další platba téže akce musí znovu projít ověřením
+        try { sessionStorage.removeItem('overeno-' + vs); } catch (err) {}
+
         if (data.stav === 'potvrzeno') {
           stavEl.textContent = 'Platba už byla pokladníkem potvrzena.';
         } else if (volba === 'zaplatil') {
@@ -127,7 +144,12 @@
     }
 
     document.getElementById('btn-zaplatil').addEventListener('click', () => odesliVolbu('zaplatil'));
-    document.getElementById('btn-nezaplatil').addEventListener('click', () => odesliVolbu('nezaplatil'));
+    // Nezaplatil: nic se neodesílá ani nezaznamenává, jen návrat na hlavní stránku
+    document.getElementById('btn-nezaplatil').addEventListener('click', () => {
+      volbaOdeslana = true; // aby se neukázal dotaz „Opustit stránku?“
+      try { sessionStorage.removeItem('overeno-' + vs); } catch (err) {}
+      location.replace('../index.html');
+    });
   </script>
 </body>
 </html>

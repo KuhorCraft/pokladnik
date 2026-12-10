@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ověření před platbou</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <h3>Ověření před platbou akce: <span id="nazev-akce"></span></h3>
+  <p>Žák: <span id="jmeno"></span></p>
+  <p><b>Krok <span id="cislo-kroku">1</span> ze 3</b></p>
+
+  <!-- KROK 1: pokyny -->
+  <div id="krok1">
+    <h4>Jak platit</h4>
+    <ol>
+      <li>Na další stránce se zobrazí QR kód. <b>Naskenujte</b> ho v mobilní aplikaci své banky a platbu <b>zaplaťte</b>.</li>
+      <li>Po zaplacení se vraťte na stránku a klikněte na tlačítko <b>Akci jsem zaplatil</b>.</li>
+      <li>Pokud akci nezaplatíte a na stránce s QR kódem jste byli, klikněte na tlačítko <b>Akci jsem nezaplatil</b>. Vrátíte se na hlavní stránku a nic se nezaznamená.</li>
+      <li>Stránku s QR kódem nelze opustit, dokud jednu z voleb nevyberete.</li>
+      <li>Pokladník vaši platbu potvrdí až po kontrole bankovního účtu.</li>
+    </ol>
+    <button id="btn-precetl" class="retro-btn">Pokyny jsem si přečetl</button>
+  </div>
+
+  <!-- KROK 2: captcha -->
+  <div id="krok2" style="display:none">
+    <h4>Ověření, že nejste robot</h4>
+    <p>Opište slovo z obrázku:</p>
+    <p><img src="kapca.png" alt="Captcha" style="width:360px; max-width:100%; height:auto;"></p>
+    <p>
+      <input type="text" id="captcha" autocomplete="off" class="retro-btn">
+      <button id="btn-captcha" class="retro-btn">Pokračovat</button>
+    </p>
+    <p id="captcha-chyba" style="color:#FF0000"></p>
+  </div>
+
+  <!-- KROK 3: otázka -->
+  <div id="krok3" style="display:none">
+    <h4>Poslední otázka</h4>
+    <p>Vážíte si pokladníka, že toto dělá tento systém, že to jiné třídy nemají?</p>
+    <button id="btn-ano" class="retro-btn">Ano</button>
+    <button id="btn-jiste" class="retro-btn">Jistě, to zní výborně!</button>
+  </div>
+
+  <p id="chyba-udaju" style="display:none">
+    Chybí údaje k platbě. <a href="../index.html">&lt;&lt; Zpět na přehled</a>
+  </p>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const jmeno = params.get('jmeno') || '';
+    const akce = params.get('akce') || '';
+    const castka = parseFloat(params.get('castka'));
+    const vs = params.get('vs') || '';
+
+    const platnaData = !!jmeno && !!akce && /^\d{5}$/.test(vs) && castka > 0;
+
+    // Povolená odpověď: "vzdelanylid" bez ohledu na velikost písmen, diakritiku, mezery a pomlčky
+    const SPRAVNE_SLOVO = 'vzdelanylid';
+
+    function normalizuj(text) {
+      return text
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z]/g, '');
+    }
+
+    function ukazKrok(n) {
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById('krok' + i).style.display = i === n ? 'block' : 'none';
+      }
+      document.getElementById('cislo-kroku').textContent = n;
+    }
+
+    // Po ověření pustíme na stránku s QR kódem (stejné parametry)
+    function dokonci() {
+      try {
+        sessionStorage.setItem('overeno-' + vs, '1');
+      } catch (err) {}
+      location.replace('platba.html' + window.location.search);
+    }
+
+    if (platnaData) {
+      // textContent místo innerHTML, aby se z adresy nemohl vložit kód
+      document.getElementById('nazev-akce').textContent = akce;
+      document.getElementById('jmeno').textContent = jmeno;
+
+      document.getElementById('btn-precetl').addEventListener('click', () => ukazKrok(2));
+
+      function zkontrolujCaptchu() {
+        const zadano = normalizuj(document.getElementById('captcha').value);
+        const chyba = document.getElementById('captcha-chyba');
+        if (zadano === SPRAVNE_SLOVO) {
+          chyba.textContent = '';
+          ukazKrok(3);
+        } else {
+          chyba.textContent = 'Špatně opsané slovo, zkuste to prosím znovu.';
+          document.getElementById('captcha').value = '';
+        }
+      }
+      document.getElementById('btn-captcha').addEventListener('click', zkontrolujCaptchu);
+      document.getElementById('captcha').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') zkontrolujCaptchu();
+      });
+
+      document.getElementById('btn-ano').addEventListener('click', dokonci);
+      document.getElementById('btn-jiste').addEventListener('click', dokonci);
+    } else {
+      document.getElementById('nazev-akce').textContent = 'Chybí údaje k platbě';
+      ['krok1', 'krok2', 'krok3'].forEach(id => document.getElementById(id).style.display = 'none');
+      document.getElementById('chyba-udaju').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
